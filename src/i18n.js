@@ -89,6 +89,23 @@ export const resources = {
         sendErrorTitle: 'Ошибка отправки',
         sendErrorMessage:
           'Не удалось отправить сообщение. Проверьте соединение и попробуйте ещё раз.',
+        channelsLoadErrorTitle: 'Ошибка загрузки каналов',
+        channelsLoadErrorMessage:
+          'Не удалось загрузить список каналов. Проверьте соединение и попробуйте ещё раз.',
+        messagesLoadErrorTitle: 'Ошибка загрузки сообщений',
+        messagesLoadErrorMessage:
+          'Не удалось загрузить сообщения. Проверьте соединение и попробуйте ещё раз.',
+        connectionLostTitle: 'Нет соединения',
+        connectionLostMessage:
+          'Соединение с сервером потеряно. Проверьте подключение к интернету.',
+        connectionRestoredTitle: 'Соединение восстановлено',
+        connectionRestoredMessage: 'Чат снова на связи.',
+        channelCreatedTitle: 'Канал создан',
+        channelCreatedMessage: 'Канал #{{name}} успешно создан.',
+        channelRenamedTitle: 'Канал переименован',
+        channelRenamedMessage: 'Канал переименован в #{{name}}.',
+        channelDeletedTitle: 'Канал удалён',
+        channelDeletedMessage: 'Канал #{{name}} успешно удалён.',
       },
       notFound: {
         code: '404',
@@ -183,6 +200,23 @@ export const resources = {
         sendErrorTitle: 'Sending error',
         sendErrorMessage:
           'Failed to send the message. Check your connection and try again.',
+        channelsLoadErrorTitle: 'Failed to load channels',
+        channelsLoadErrorMessage:
+          'Could not load the channel list. Check your connection and try again.',
+        messagesLoadErrorTitle: 'Failed to load messages',
+        messagesLoadErrorMessage:
+          'Could not load messages. Check your connection and try again.',
+        connectionLostTitle: 'Connection lost',
+        connectionLostMessage:
+          'The connection to the server was lost. Check your internet connection.',
+        connectionRestoredTitle: 'Connection restored',
+        connectionRestoredMessage: 'The chat is back online.',
+        channelCreatedTitle: 'Channel created',
+        channelCreatedMessage: 'Channel #{{name}} has been created.',
+        channelRenamedTitle: 'Channel renamed',
+        channelRenamedMessage: 'The channel has been renamed to #{{name}}.',
+        channelDeletedTitle: 'Channel deleted',
+        channelDeletedMessage: 'Channel #{{name}} has been deleted.',
       },
       notFound: {
         code: '404',

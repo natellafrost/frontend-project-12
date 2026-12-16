@@ -20,6 +20,7 @@ import {
   Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { notifications } from '@mantine/notifications'
 import { useTranslation } from 'react-i18next'
 
 import AppHeader from '../components/AppHeader.jsx'
@@ -78,6 +79,62 @@ const ChatPage = ({ socket }) => {
   const isConnected = useSyncExternalStore(subscribeToConnection, () =>
     Boolean(socket?.connected),
   )
+
+  // Уведомляем об ошибках загрузки данных
+  useEffect(() => {
+    if (channelsQuery.isError) {
+      notifications.hide('channels-load-error')
+      notifications.show({
+        id: 'channels-load-error',
+        color: 'red',
+        title: t('notifications.channelsLoadErrorTitle'),
+        message: t('notifications.channelsLoadErrorMessage'),
+      })
+    }
+  }, [channelsQuery.isError, channelsQuery.errorUpdatedAt, t])
+
+  useEffect(() => {
+    if (messagesQuery.isError) {
+      notifications.hide('messages-load-error')
+      notifications.show({
+        id: 'messages-load-error',
+        color: 'red',
+        title: t('notifications.messagesLoadErrorTitle'),
+        message: t('notifications.messagesLoadErrorMessage'),
+      })
+    }
+  }, [messagesQuery.isError, messagesQuery.errorUpdatedAt, t])
+
+  // Уведомляем о потере и восстановлении соединения
+  const previousConnectedRef = useRef(isConnected)
+  const hasConnectedRef = useRef(isConnected)
+
+  useEffect(() => {
+    const wasConnected = previousConnectedRef.current
+    previousConnectedRef.current = isConnected
+
+    if (isConnected) {
+      if (hasConnectedRef.current && !wasConnected) {
+        notifications.hide('connection-lost')
+        notifications.show({
+          id: 'connection-restored',
+          color: 'green',
+          title: t('notifications.connectionRestoredTitle'),
+          message: t('notifications.connectionRestoredMessage'),
+        })
+      }
+      hasConnectedRef.current = true
+    } else if (hasConnectedRef.current) {
+      notifications.hide('connection-restored')
+      notifications.show({
+        id: 'connection-lost',
+        color: 'red',
+        title: t('notifications.connectionLostTitle'),
+        message: t('notifications.connectionLostMessage'),
+        autoClose: 5000,
+      })
+    }
+  }, [isConnected, t])
 
   // Если текущий канал не выбран или исчез, открываем первый доступный
   useEffect(() => {
