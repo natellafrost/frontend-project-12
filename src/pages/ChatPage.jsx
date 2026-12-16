@@ -33,6 +33,7 @@ import useMessages from '../hooks/useMessages.js'
 import useSendMessage from '../hooks/useSendMessage.js'
 import useAuthStore from '../store/auth.js'
 import useUiStore from '../store/ui.js'
+import cleanProfanity from '../utils/profanity.js'
 
 const EMPTY_LIST = []
 
@@ -170,7 +171,11 @@ const ChatPage = ({ socket }) => {
 
     messageForm.reset()
     sendMessage.mutate(
-      { body: trimmedBody, channelId: currentChannelId, username },
+      {
+        body: cleanProfanity(trimmedBody),
+        channelId: currentChannelId,
+        username,
+      },
       {
         onError: () => {
           messageForm.setFieldValue('body', trimmedBody)

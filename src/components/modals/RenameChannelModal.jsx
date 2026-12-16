@@ -7,6 +7,7 @@ import useChannels from '../../hooks/useChannels.js'
 import { useRenameChannel } from '../../hooks/useChannelMutations.js'
 import useUiStore from '../../store/ui.js'
 import validateChannelName from '../../utils/channelName.js'
+import cleanProfanity from '../../utils/profanity.js'
 
 const EMPTY_LIST = []
 
@@ -42,7 +43,7 @@ const RenameChannelModal = ({ channelId }) => {
 
   const handleSubmit = ({ name }) => {
     renameChannel.mutate(
-      { channelId, name: name.trim() },
+      { channelId, name: cleanProfanity(name.trim()) },
       { onSuccess: () => closeModal() },
     )
   }

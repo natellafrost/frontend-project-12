@@ -6,6 +6,7 @@ import useChannels from '../../hooks/useChannels.js'
 import { useCreateChannel } from '../../hooks/useChannelMutations.js'
 import useUiStore from '../../store/ui.js'
 import validateChannelName from '../../utils/channelName.js'
+import cleanProfanity from '../../utils/profanity.js'
 
 const EMPTY_LIST = []
 
@@ -29,7 +30,7 @@ const AddChannelModal = () => {
   }
 
   const handleSubmit = ({ name }) => {
-    createChannel.mutate(name.trim(), {
+    createChannel.mutate(cleanProfanity(name.trim()), {
       onSuccess: () => closeModal(),
     })
   }

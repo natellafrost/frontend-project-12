@@ -1,9 +1,10 @@
 import { hasLength, isNotEmpty } from '@mantine/form'
 
 import i18n from '../i18n.js'
+import cleanProfanity from './profanity.js'
 
 const validateChannelName = (value, channels, currentChannelId = null) => {
-  const name = value.trim()
+  const name = cleanProfanity(value.trim())
 
   const basicError =
     isNotEmpty(i18n.t('validation.channelNameRequired'))(name) ??
