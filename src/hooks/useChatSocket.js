@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
+import { removeChannel, upsertChannel } from '../utils/channels.js'
+
 const useChatSocket = (socket) => {
   const queryClient = useQueryClient()
 
@@ -32,14 +34,32 @@ const useChatSocket = (socket) => {
       )
     }
 
+    const handleNewChannel = (channel) => {
+      upsertChannel(queryClient, channel)
+    }
+
+    const handleRenameChannel = (channel) => {
+      upsertChannel(queryClient, channel)
+    }
+
+    const handleRemoveChannel = ({ id }) => {
+      removeChannel(queryClient, id)
+    }
+
     socket.on('newMessage', handleNewMessage)
     socket.on('renameMessage', handleRenameMessage)
     socket.on('removeMessage', handleRemoveMessage)
+    socket.on('newChannel', handleNewChannel)
+    socket.on('renameChannel', handleRenameChannel)
+    socket.on('removeChannel', handleRemoveChannel)
 
     return () => {
       socket.off('newMessage', handleNewMessage)
       socket.off('renameMessage', handleRenameMessage)
       socket.off('removeMessage', handleRemoveMessage)
+      socket.off('newChannel', handleNewChannel)
+      socket.off('renameChannel', handleRenameChannel)
+      socket.off('removeChannel', handleRemoveChannel)
     }
   }, [socket, queryClient])
 }

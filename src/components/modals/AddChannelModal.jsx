@@ -1,0 +1,77 @@
+import { Alert, Button, Group, Modal, Stack, TextInput } from '@mantine/core'
+import { useForm } from '@mantine/form'
+
+import useChannels from '../../hooks/useChannels.js'
+import { useCreateChannel } from '../../hooks/useChannelMutations.js'
+import useUiStore from '../../store/ui.js'
+import validateChannelName from '../../utils/channelName.js'
+
+const EMPTY_LIST = []
+
+const AddChannelModal = () => {
+  const closeModal = useUiStore((state) => state.closeModal)
+  const channels = useChannels().data ?? EMPTY_LIST
+  const createChannel = useCreateChannel()
+
+  const form = useForm({
+    initialValues: { name: '' },
+    validate: {
+      name: (value) => validateChannelName(value, channels),
+    },
+  })
+
+  const handleClose = () => {
+    if (!createChannel.isPending) {
+      closeModal()
+    }
+  }
+
+  const handleSubmit = ({ name }) => {
+    createChannel.mutate(name.trim(), {
+      onSuccess: () => closeModal(),
+    })
+  }
+
+  return (
+    <Modal
+      opened
+      onClose={handleClose}
+      title="Создать канал"
+      centered
+      closeOnClickOutside={!createChannel.isPending}
+      closeOnEscape={!createChannel.isPending}
+    >
+      <form onSubmit={form.onSubmit(handleSubmit)}>
+        <Stack>
+          <TextInput
+            label="Имя канала"
+            placeholder="Введите имя канала"
+            data-autofocus
+            required
+            disabled={createChannel.isPending}
+            {...form.getInputProps('name')}
+          />
+          {createChannel.isError && (
+            <Alert color="red" title="Ошибка">
+              Не удалось создать канал. Попробуйте ещё раз.
+            </Alert>
+          )}
+          <Group justify="flex-end">
+            <Button
+              variant="default"
+              onClick={handleClose}
+              disabled={createChannel.isPending}
+            >
+              Отмена
+            </Button>
+            <Button type="submit" loading={createChannel.isPending}>
+              Создать
+            </Button>
+          </Group>
+        </Stack>
+      </form>
+    </Modal>
+  )
+}
+
+export default AddChannelModal

@@ -44,3 +44,19 @@ export const getMessages = (token) => request('/messages', { token })
 
 export const createMessage = (token, message) =>
   request('/messages', { token, method: 'POST', body: message })
+
+export const createChannel = (token, channel) =>
+  request('/channels', { token, method: 'POST', body: channel })
+
+export const updateChannel = (token, channelId, channel) =>
+  request(`/channels/${encodeURIComponent(channelId)}`, {
+    token,
+    method: 'PATCH',
+    body: channel,
+  })
+
+export const deleteChannel = (token, channelId) =>
+  request(`/channels/${encodeURIComponent(channelId)}`, {
+    token,
+    method: 'DELETE',
+  })

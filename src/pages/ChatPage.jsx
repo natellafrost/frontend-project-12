@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import {
+  ActionIcon,
   Alert,
   AppShell,
   Badge,
@@ -9,6 +10,7 @@ import {
   Flex,
   Group,
   Loader,
+  Menu,
   NavLink,
   Paper,
   ScrollArea,
@@ -19,6 +21,9 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 
+import AddChannelModal from '../components/modals/AddChannelModal.jsx'
+import DeleteChannelModal from '../components/modals/DeleteChannelModal.jsx'
+import RenameChannelModal from '../components/modals/RenameChannelModal.jsx'
 import useChannels from '../hooks/useChannels.js'
 import useChatSocket from '../hooks/useChatSocket.js'
 import useMessages from '../hooks/useMessages.js'
@@ -37,6 +42,8 @@ const ChatPage = ({ socket }) => {
   const username = useAuthStore((state) => state.username)
   const currentChannelId = useUiStore((state) => state.currentChannelId)
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
+  const modal = useUiStore((state) => state.modal)
+  const openModal = useUiStore((state) => state.openModal)
 
   const sendMessage = useSendMessage()
   useChatSocket(socket)
@@ -113,127 +120,209 @@ const ChatPage = ({ socket }) => {
   }
 
   return (
-    <AppShell navbar={{ width: 280, breakpoint: 'xs' }} padding={0}>
-      <AppShell.Navbar p="md">
-        <Title order={4} mb="md">
-          Hexlet Chat
-        </Title>
-        <Text fw={500} mb="xs">
-          Каналы
-        </Text>
-        {channelsQuery.isPending && (
-          <Center py="md">
-            <Loader size="sm" />
-          </Center>
-        )}
-        {channelsQuery.isError && (
-          <Alert color="red" title="Ошибка загрузки">
-            Не удалось загрузить каналы
-            <Button
-              variant="subtle"
-              size="xs"
-              mt="xs"
-              onClick={() => channelsQuery.refetch()}
+    <>
+      <AppShell navbar={{ width: 280, breakpoint: 'xs' }} padding={0}>
+        <AppShell.Navbar p="md">
+          <Title order={4} mb="md">
+            Hexlet Chat
+          </Title>
+          <Group justify="space-between" mb="xs" wrap="nowrap">
+            <Text fw={500}>Каналы</Text>
+            <ActionIcon
+              variant="light"
+              size="sm"
+              aria-label="Создать канал"
+              title="Создать канал"
+              onClick={() => openModal({ type: 'addChannel' })}
             >
-              Повторить
-            </Button>
-          </Alert>
-        )}
-        <ScrollArea flex={1}>
-          <Stack gap={2}>
-            {channels.map((channel) => (
-              <NavLink
-                key={channel.id}
-                label={channel.name}
-                active={channel.id === currentChannelId}
-                onClick={() => setCurrentChannelId(channel.id)}
-              />
-            ))}
-          </Stack>
-        </ScrollArea>
-      </AppShell.Navbar>
-
-      <AppShell.Main>
-        <Flex direction="column" h="100vh">
-          <Paper withBorder p="md" radius={0}>
-            <Flex justify="space-between" align="center" gap="sm">
-              <Title order={5}>
-                {currentChannel ? `# ${currentChannel.name}` : 'Чат'}
-              </Title>
-              <Badge color={isConnected ? 'green' : 'yellow'} variant="light">
-                {isConnected ? 'На связи' : 'Переподключение…'}
-              </Badge>
-            </Flex>
-          </Paper>
-
-          <ScrollArea flex={1} p="md" viewportRef={viewportRef}>
-            {messagesQuery.isPending && (
-              <Center py="xl">
-                <Loader />
-              </Center>
-            )}
-            {messagesQuery.isError && (
-              <Alert color="red" title="Ошибка загрузки">
-                Не удалось загрузить сообщения
-                <Button
-                  variant="subtle"
-                  size="xs"
-                  mt="xs"
-                  onClick={() => messagesQuery.refetch()}
-                >
-                  Повторить
-                </Button>
-              </Alert>
-            )}
-            {!messagesQuery.isPending &&
-              !messagesQuery.isError &&
-              channelMessages.length === 0 && (
-                <Text c="dimmed">В этом канале пока нет сообщений</Text>
-              )}
-            <Stack gap="sm">
-              {channelMessages.map((message) => (
-                <Paper
-                  key={message.id}
-                  withBorder
-                  p="sm"
-                  radius="md"
-                  opacity={message.optimistic ? 0.6 : 1}
-                >
-                  <Group justify="space-between" gap="xs" mb={4}>
-                    <Text fw={600} size="sm">
-                      {message.username}
-                    </Text>
-                    {message.optimistic && (
-                      <Text size="xs" c="dimmed">
-                        Отправляется…
-                      </Text>
-                    )}
-                  </Group>
-                  <Text>{message.body}</Text>
-                </Paper>
+              +
+            </ActionIcon>
+          </Group>
+          {channelsQuery.isPending && (
+            <Center py="md">
+              <Loader size="sm" />
+            </Center>
+          )}
+          {channelsQuery.isError && (
+            <Alert color="red" title="Ошибка загрузки">
+              Не удалось загрузить каналы
+              <Button
+                variant="subtle"
+                size="xs"
+                mt="xs"
+                onClick={() => channelsQuery.refetch()}
+              >
+                Повторить
+              </Button>
+            </Alert>
+          )}
+          <ScrollArea flex={1} type="auto">
+            <Stack gap={2}>
+              {channels.map((channel) => (
+                <Group key={channel.id} gap={0} wrap="nowrap" align="center">
+                  <NavLink
+                    flex={1}
+                    miw={0}
+                    label={`# ${channel.name}`}
+                    title={`# ${channel.name}`}
+                    active={channel.id === currentChannelId}
+                    onClick={() => setCurrentChannelId(channel.id)}
+                    styles={{
+                      label: {
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      },
+                    }}
+                  />
+                  {channel.removable && (
+                    <Menu position="bottom-end" withinPortal>
+                      <Menu.Target>
+                        <ActionIcon
+                          variant="subtle"
+                          color="gray"
+                          size="sm"
+                          aria-label={`Управление каналом ${channel.name}`}
+                          title="Управление каналом"
+                        >
+                          ⋮
+                        </ActionIcon>
+                      </Menu.Target>
+                      <Menu.Dropdown>
+                        <Menu.Item
+                          onClick={() =>
+                            openModal({
+                              type: 'renameChannel',
+                              channelId: channel.id,
+                            })
+                          }
+                        >
+                          Переименовать
+                        </Menu.Item>
+                        <Menu.Item
+                          color="red"
+                          onClick={() =>
+                            openModal({
+                              type: 'deleteChannel',
+                              channelId: channel.id,
+                            })
+                          }
+                        >
+                          Удалить
+                        </Menu.Item>
+                      </Menu.Dropdown>
+                    </Menu>
+                  )}
+                </Group>
               ))}
             </Stack>
           </ScrollArea>
+        </AppShell.Navbar>
 
-          <Paper withBorder p="md" radius={0}>
-            <form onSubmit={messageForm.onSubmit(handleSubmit)}>
-              <Flex gap="sm" align="flex-start">
-                <Box flex={1}>
-                  <TextInput
-                    placeholder="Введите сообщение"
-                    aria-label="Введите сообщение"
-                    {...messageForm.getInputProps('body')}
-                  />
-                </Box>
-                <Button type="submit" loading={sendMessage.isPending}>
-                  Отправить
-                </Button>
+        <AppShell.Main>
+          <Flex direction="column" h="100vh" miw={0}>
+            <Paper withBorder p="md" radius={0}>
+              <Flex justify="space-between" align="center" gap="sm">
+                <Title
+                  order={5}
+                  style={{ overflowWrap: 'anywhere', minWidth: 0 }}
+                >
+                  {currentChannel ? `# ${currentChannel.name}` : 'Чат'}
+                </Title>
+                <Badge
+                  color={isConnected ? 'green' : 'yellow'}
+                  variant="light"
+                  style={{ flexShrink: 0 }}
+                >
+                  {isConnected ? 'На связи' : 'Переподключение…'}
+                </Badge>
               </Flex>
-            </form>
-          </Paper>
-        </Flex>
-      </AppShell.Main>
-    </AppShell>
+            </Paper>
+
+            <ScrollArea flex={1} p="md" viewportRef={viewportRef}>
+              {messagesQuery.isPending && (
+                <Center py="xl">
+                  <Loader />
+                </Center>
+              )}
+              {messagesQuery.isError && (
+                <Alert color="red" title="Ошибка загрузки">
+                  Не удалось загрузить сообщения
+                  <Button
+                    variant="subtle"
+                    size="xs"
+                    mt="xs"
+                    onClick={() => messagesQuery.refetch()}
+                  >
+                    Повторить
+                  </Button>
+                </Alert>
+              )}
+              {!messagesQuery.isPending &&
+                !messagesQuery.isError &&
+                channelMessages.length === 0 && (
+                  <Text c="dimmed">В этом канале пока нет сообщений</Text>
+                )}
+              <Stack gap="sm">
+                {channelMessages.map((message) => (
+                  <Paper
+                    key={message.id}
+                    withBorder
+                    p="sm"
+                    radius="md"
+                    opacity={message.optimistic ? 0.6 : 1}
+                  >
+                    <Group justify="space-between" gap="xs" mb={4}>
+                      <Text fw={600} size="sm">
+                        {message.username}
+                      </Text>
+                      {message.optimistic && (
+                        <Text size="xs" c="dimmed">
+                          Отправляется…
+                        </Text>
+                      )}
+                    </Group>
+                    <Text
+                      style={{
+                        overflowWrap: 'anywhere',
+                        whiteSpace: 'pre-wrap',
+                      }}
+                    >
+                      {message.body}
+                    </Text>
+                  </Paper>
+                ))}
+              </Stack>
+            </ScrollArea>
+
+            <Paper withBorder p="md" radius={0}>
+              <form onSubmit={messageForm.onSubmit(handleSubmit)}>
+                <Flex gap="sm" align="flex-start">
+                  <Box flex={1} miw={0}>
+                    <TextInput
+                      placeholder="Введите сообщение"
+                      aria-label="Введите сообщение"
+                      {...messageForm.getInputProps('body')}
+                    />
+                  </Box>
+                  <Button type="submit" loading={sendMessage.isPending}>
+                    Отправить
+                  </Button>
+                </Flex>
+              </form>
+            </Paper>
+          </Flex>
+        </AppShell.Main>
+      </AppShell>
+
+      {modal?.type === 'addChannel' && <AddChannelModal />}
+      {modal?.type === 'renameChannel' && (
+        <RenameChannelModal channelId={modal.channelId} />
+      )}
+      {modal?.type === 'deleteChannel' && (
+        <DeleteChannelModal channelId={modal.channelId} />
+      )}
+    </>
   )
 }
 
