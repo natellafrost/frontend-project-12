@@ -21,6 +21,7 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 
+import AppHeader from '../components/AppHeader.jsx'
 import AddChannelModal from '../components/modals/AddChannelModal.jsx'
 import DeleteChannelModal from '../components/modals/DeleteChannelModal.jsx'
 import RenameChannelModal from '../components/modals/RenameChannelModal.jsx'
@@ -121,7 +122,14 @@ const ChatPage = ({ socket }) => {
 
   return (
     <>
-      <AppShell navbar={{ width: 280, breakpoint: 'xs' }} padding={0}>
+      <AppShell
+        header={{ height: 56 }}
+        navbar={{ width: 280, breakpoint: 'xs' }}
+        padding={0}
+      >
+        <AppShell.Header>
+          <AppHeader />
+        </AppShell.Header>
         <AppShell.Navbar p="md">
           <Title order={4} mb="md">
             Hexlet Chat
@@ -220,7 +228,7 @@ const ChatPage = ({ socket }) => {
         </AppShell.Navbar>
 
         <AppShell.Main>
-          <Flex direction="column" h="100vh" miw={0}>
+          <Flex direction="column" h="calc(100vh - 56px)" miw={0}>
             <Paper withBorder p="md" radius={0}>
               <Flex justify="space-between" align="center" gap="sm">
                 <Title

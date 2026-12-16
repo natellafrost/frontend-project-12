@@ -7,6 +7,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import ChatPage from '../pages/ChatPage.jsx'
 import LoginPage from '../pages/LoginPage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
+import SignupPage from '../pages/SignupPage.jsx'
 import ProtectedRoute from './ProtectedRoute.jsx'
 
 import '@mantine/core/styles.css'
@@ -32,6 +33,7 @@ const App = ({ socket }) => {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/" element={<ChatPage socket={socket} />} />
             </Route>

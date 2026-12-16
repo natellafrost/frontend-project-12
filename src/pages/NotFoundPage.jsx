@@ -1,16 +1,14 @@
-import { Anchor, Container, Stack, Text, Title } from '@mantine/core'
-import { Link } from 'react-router-dom'
+import { Stack, Text, Title } from '@mantine/core'
+
+import PageLayout from '../components/PageLayout.jsx'
 
 const NotFoundPage = () => (
-  <Container size="sm" py="xl">
-    <Stack>
+  <PageLayout>
+    <Stack p="xl">
       <Title order={1}>404</Title>
       <Text c="dimmed">Страница не найдена</Text>
-      <Anchor component={Link} to="/">
-        Вернуться на главную
-      </Anchor>
     </Stack>
-  </Container>
+  </PageLayout>
 )
 
 export default NotFoundPage

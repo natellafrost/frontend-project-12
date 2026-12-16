@@ -38,6 +38,21 @@ export const login = async (credentials) => {
   }
 }
 
+export const signup = async (credentials) => {
+  try {
+    return await request('/signup', { method: 'POST', body: credentials })
+  } catch (error) {
+    if (error.status === 409) {
+      const conflictError = new Error(
+        'Пользователь с таким именем уже существует',
+      )
+      conflictError.status = 409
+      throw conflictError
+    }
+    throw new Error('Не удалось зарегистрироваться. Попробуйте ещё раз.')
+  }
+}
+
 export const getChannels = (token) => request('/channels', { token })
 
 export const getMessages = (token) => request('/messages', { token })
