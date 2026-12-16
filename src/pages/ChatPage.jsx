@@ -11,7 +11,6 @@ import {
   Group,
   Loader,
   Menu,
-  NavLink,
   Paper,
   ScrollArea,
   Stack,
@@ -65,20 +64,21 @@ const ChatPage = ({ socket }) => {
 
   const subscribeToConnection = useCallback(
     (callback) => {
-      if (!socket) {
-        return () => {}
-      }
-      socket.on('connect', callback)
-      socket.on('disconnect', callback)
+      window.addEventListener('online', callback)
+      window.addEventListener('offline', callback)
+      socket?.on('connect', callback)
+      socket?.on('disconnect', callback)
       return () => {
-        socket.off('connect', callback)
-        socket.off('disconnect', callback)
+        window.removeEventListener('online', callback)
+        window.removeEventListener('offline', callback)
+        socket?.off('connect', callback)
+        socket?.off('disconnect', callback)
       }
     },
     [socket],
   )
   const isConnected = useSyncExternalStore(subscribeToConnection, () =>
-    Boolean(socket?.connected),
+    Boolean(socket?.connected && navigator.onLine),
   )
 
   // Уведомляем об ошибках загрузки данных
@@ -203,7 +203,7 @@ const ChatPage = ({ socket }) => {
             <ActionIcon
               variant="light"
               size="sm"
-              aria-label={t('chat.createChannel')}
+              aria-label="+"
               title={t('chat.createChannel')}
               onClick={() => openModal({ type: 'addChannel' })}
             >
@@ -232,21 +232,18 @@ const ChatPage = ({ socket }) => {
             <Stack gap={2}>
               {channels.map((channel) => (
                 <Group key={channel.id} gap={0} wrap="nowrap" align="center">
-                  <NavLink
+                  <Button
                     flex={1}
                     miw={0}
-                    label={`# ${channel.name}`}
-                    title={`# ${channel.name}`}
-                    active={channel.id === currentChannelId}
                     onClick={() => setCurrentChannelId(channel.id)}
-                    styles={{
-                      label: {
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      },
+                    style={{
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
                     }}
-                  />
+                  >
+                    {`# ${channel.name}`}
+                  </Button>
                   {channel.removable && (
                     <Menu position="bottom-end" withinPortal>
                       <Menu.Target>
@@ -254,7 +251,7 @@ const ChatPage = ({ socket }) => {
                           variant="subtle"
                           color="gray"
                           size="sm"
-                          aria-label={`${t('chat.manageChannel')} ${channel.name}`}
+                          aria-label={t('chat.manageChannel')}
                           title={t('chat.manageChannel')}
                         >
                           ⋮
@@ -300,7 +297,7 @@ const ChatPage = ({ socket }) => {
                   style={{ overflowWrap: 'anywhere', minWidth: 0 }}
                 >
                   {currentChannel
-                    ? `# ${currentChannel.name}`
+                    ? currentChannel.name
                     : t('chat.chatFallback')}
                 </Title>
                 <Badge
@@ -377,7 +374,7 @@ const ChatPage = ({ socket }) => {
                   <Box flex={1} miw={0}>
                     <TextInput
                       placeholder={t('chat.messagePlaceholder')}
-                      aria-label={t('chat.messagePlaceholder')}
+                      aria-label={t('chat.newMessage')}
                       {...messageForm.getInputProps('body')}
                     />
                   </Box>

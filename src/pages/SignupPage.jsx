@@ -11,12 +11,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import {
-  hasLength,
-  isNotEmpty,
-  matchesField,
-  useForm,
-} from '@mantine/form'
+import { hasLength, matchesField, useForm } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
@@ -34,13 +29,13 @@ const SignupPage = () => {
     },
     validate: {
       username: (value) =>
-        isNotEmpty(t('validation.usernameRequired'))(value) ??
-        hasLength({ min: 3, max: 20 }, t('validation.usernameLength'))(value),
+        hasLength(
+          { min: 3, max: 20 },
+          t('validation.usernameLength'),
+        )(value.trim()),
       password: (value) =>
-        isNotEmpty(t('validation.passwordRequired'))(value) ??
         hasLength({ min: 6 }, t('validation.passwordLength'))(value),
       confirmPassword: (value, values) =>
-        isNotEmpty(t('validation.confirmPasswordRequired'))(value) ??
         matchesField('password', t('validation.passwordsMismatch'))(
           value,
           values,
@@ -85,21 +80,18 @@ const SignupPage = () => {
               <TextInput
                 label={t('signup.usernameLabel')}
                 placeholder={t('signup.usernamePlaceholder')}
-                required
                 disabled={loading}
                 {...form.getInputProps('username')}
               />
               <PasswordInput
                 label={t('signup.passwordLabel')}
                 placeholder={t('signup.passwordPlaceholder')}
-                required
                 disabled={loading}
                 {...form.getInputProps('password')}
               />
               <PasswordInput
                 label={t('signup.confirmLabel')}
                 placeholder={t('signup.confirmPlaceholder')}
-                required
                 disabled={loading}
                 {...form.getInputProps('confirmPassword')}
               />

@@ -50,7 +50,6 @@ const AddChannelModal = () => {
             label={t('modals.channelNameLabel')}
             placeholder={t('modals.channelNamePlaceholder')}
             data-autofocus
-            required
             disabled={createChannel.isPending}
             {...form.getInputProps('name')}
           />

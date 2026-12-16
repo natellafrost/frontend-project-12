@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
+import { useUiStoreApi } from '../store/ui.js'
 import { removeChannel, upsertChannel } from '../utils/channels.js'
 
 const useChatSocket = (socket) => {
   const queryClient = useQueryClient()
+  const uiStore = useUiStoreApi()
 
   useEffect(() => {
     if (!socket) {
@@ -43,7 +45,7 @@ const useChatSocket = (socket) => {
     }
 
     const handleRemoveChannel = ({ id }) => {
-      removeChannel(queryClient, id)
+      removeChannel(queryClient, id, uiStore)
     }
 
     socket.on('newMessage', handleNewMessage)
@@ -61,7 +63,7 @@ const useChatSocket = (socket) => {
       socket.off('renameChannel', handleRenameChannel)
       socket.off('removeChannel', handleRemoveChannel)
     }
-  }, [socket, queryClient])
+  }, [socket, queryClient, uiStore])
 }
 
 export default useChatSocket

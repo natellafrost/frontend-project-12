@@ -63,7 +63,6 @@ const RenameChannelModal = ({ channelId }) => {
             label={t('modals.channelNameLabel')}
             placeholder={t('modals.channelNamePlaceholder')}
             data-autofocus
-            required
             disabled={renameChannel.isPending}
             {...form.getInputProps('name')}
           />

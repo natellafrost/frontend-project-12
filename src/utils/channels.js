@@ -1,5 +1,3 @@
-import useUiStore from '../store/ui.js'
-
 export const upsertChannel = (queryClient, channel) => {
   queryClient.setQueryData(['channels'], (channels = []) => {
     if (channels.some((item) => item.id === channel.id)) {
@@ -11,7 +9,7 @@ export const upsertChannel = (queryClient, channel) => {
   })
 }
 
-export const removeChannel = (queryClient, channelId) => {
+export const removeChannel = (queryClient, channelId, uiStore) => {
   const channels = queryClient.getQueryData(['channels']) ?? []
   const remainingChannels = channels.filter(
     (channel) => channel.id !== channelId,
@@ -22,8 +20,8 @@ export const removeChannel = (queryClient, channelId) => {
     messages.filter((message) => message.channelId !== channelId),
   )
 
-  const ui = useUiStore.getState()
-  if (ui.currentChannelId === channelId) {
+  const ui = uiStore?.getState()
+  if (ui && ui.currentChannelId === channelId) {
     // Пользователей из удалённого канала перемещаем в канал по умолчанию
     const defaultChannel =
       remainingChannels.find((channel) => channel.removable === false) ??
