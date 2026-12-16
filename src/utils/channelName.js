@@ -1,15 +1,16 @@
 import { hasLength, isNotEmpty } from '@mantine/form'
 
-const notEmpty = isNotEmpty('Введите имя канала')
-const validLength = hasLength(
-  { min: 3, max: 20 },
-  'Имя канала должно быть от 3 до 20 символов',
-)
+import i18n from '../i18n.js'
 
 const validateChannelName = (value, channels, currentChannelId = null) => {
   const name = value.trim()
 
-  const basicError = notEmpty(name) ?? validLength(name)
+  const basicError =
+    isNotEmpty(i18n.t('validation.channelNameRequired'))(name) ??
+    hasLength(
+      { min: 3, max: 20 },
+      i18n.t('validation.channelNameLength'),
+    )(name)
   if (basicError) {
     return basicError
   }
@@ -19,7 +20,7 @@ const validateChannelName = (value, channels, currentChannelId = null) => {
       channel.id !== currentChannelId && channel.name.trim() === name,
   )
   if (isDuplicate) {
-    return 'Канал с таким именем уже существует'
+    return i18n.t('validation.channelNameDuplicate')
   }
 
   return null

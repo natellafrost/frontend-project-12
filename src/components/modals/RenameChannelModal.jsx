@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Alert, Button, Group, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 
 import useChannels from '../../hooks/useChannels.js'
 import { useRenameChannel } from '../../hooks/useChannelMutations.js'
@@ -10,6 +11,7 @@ import validateChannelName from '../../utils/channelName.js'
 const EMPTY_LIST = []
 
 const RenameChannelModal = ({ channelId }) => {
+  const { t } = useTranslation()
   const closeModal = useUiStore((state) => state.closeModal)
   const channels = useChannels().data ?? EMPTY_LIST
   const channel = channels.find((item) => item.id === channelId)
@@ -49,24 +51,24 @@ const RenameChannelModal = ({ channelId }) => {
     <Modal
       opened
       onClose={handleClose}
-      title="Переименовать канал"
+      title={t('modals.renameTitle')}
       centered
       closeOnClickOutside={!renameChannel.isPending}
       closeOnEscape={!renameChannel.isPending}
     >
-      <form onSubmit={form.onSubmit(handleSubmit)}>
+      <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
         <Stack>
           <TextInput
-            label="Имя канала"
-            placeholder="Введите имя канала"
+            label={t('modals.channelNameLabel')}
+            placeholder={t('modals.channelNamePlaceholder')}
             data-autofocus
             required
             disabled={renameChannel.isPending}
             {...form.getInputProps('name')}
           />
           {renameChannel.isError && (
-            <Alert color="red" title="Ошибка">
-              Не удалось переименовать канал. Попробуйте ещё раз.
+            <Alert color="red" title={t('modals.errorTitle')}>
+              {t('modals.renameError')}
             </Alert>
           )}
           <Group justify="flex-end">
@@ -75,10 +77,10 @@ const RenameChannelModal = ({ channelId }) => {
               onClick={handleClose}
               disabled={renameChannel.isPending}
             >
-              Отмена
+              {t('modals.cancel')}
             </Button>
             <Button type="submit" loading={renameChannel.isPending}>
-              Сохранить
+              {t('modals.save')}
             </Button>
           </Group>
         </Stack>

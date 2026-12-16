@@ -20,6 +20,7 @@ import {
   Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 
 import AppHeader from '../components/AppHeader.jsx'
 import AddChannelModal from '../components/modals/AddChannelModal.jsx'
@@ -35,6 +36,7 @@ import useUiStore from '../store/ui.js'
 const EMPTY_LIST = []
 
 const ChatPage = ({ socket }) => {
+  const { t } = useTranslation()
   const channelsQuery = useChannels()
   const messagesQuery = useMessages()
   const channels = channelsQuery.data ?? EMPTY_LIST
@@ -53,7 +55,7 @@ const ChatPage = ({ socket }) => {
     initialValues: { body: '' },
     validate: {
       body: (value) =>
-        value.trim().length > 0 ? null : 'Введите сообщение',
+        value.trim().length > 0 ? null : t('validation.messageRequired'),
     },
   })
 
@@ -132,15 +134,15 @@ const ChatPage = ({ socket }) => {
         </AppShell.Header>
         <AppShell.Navbar p="md">
           <Title order={4} mb="md">
-            Hexlet Chat
+            {t('header.brand')}
           </Title>
           <Group justify="space-between" mb="xs" wrap="nowrap">
-            <Text fw={500}>Каналы</Text>
+            <Text fw={500}>{t('chat.channels')}</Text>
             <ActionIcon
               variant="light"
               size="sm"
-              aria-label="Создать канал"
-              title="Создать канал"
+              aria-label={t('chat.createChannel')}
+              title={t('chat.createChannel')}
               onClick={() => openModal({ type: 'addChannel' })}
             >
               +
@@ -152,15 +154,15 @@ const ChatPage = ({ socket }) => {
             </Center>
           )}
           {channelsQuery.isError && (
-            <Alert color="red" title="Ошибка загрузки">
-              Не удалось загрузить каналы
+            <Alert color="red" title={t('chat.loadErrorTitle')}>
+              {t('chat.loadChannelsError')}
               <Button
                 variant="subtle"
                 size="xs"
                 mt="xs"
                 onClick={() => channelsQuery.refetch()}
               >
-                Повторить
+                {t('chat.retry')}
               </Button>
             </Alert>
           )}
@@ -190,8 +192,8 @@ const ChatPage = ({ socket }) => {
                           variant="subtle"
                           color="gray"
                           size="sm"
-                          aria-label={`Управление каналом ${channel.name}`}
-                          title="Управление каналом"
+                          aria-label={`${t('chat.manageChannel')} ${channel.name}`}
+                          title={t('chat.manageChannel')}
                         >
                           ⋮
                         </ActionIcon>
@@ -205,7 +207,7 @@ const ChatPage = ({ socket }) => {
                             })
                           }
                         >
-                          Переименовать
+                          {t('chat.renameChannel')}
                         </Menu.Item>
                         <Menu.Item
                           color="red"
@@ -216,7 +218,7 @@ const ChatPage = ({ socket }) => {
                             })
                           }
                         >
-                          Удалить
+                          {t('chat.deleteChannel')}
                         </Menu.Item>
                       </Menu.Dropdown>
                     </Menu>
@@ -235,14 +237,18 @@ const ChatPage = ({ socket }) => {
                   order={5}
                   style={{ overflowWrap: 'anywhere', minWidth: 0 }}
                 >
-                  {currentChannel ? `# ${currentChannel.name}` : 'Чат'}
+                  {currentChannel
+                    ? `# ${currentChannel.name}`
+                    : t('chat.chatFallback')}
                 </Title>
                 <Badge
                   color={isConnected ? 'green' : 'yellow'}
                   variant="light"
                   style={{ flexShrink: 0 }}
                 >
-                  {isConnected ? 'На связи' : 'Переподключение…'}
+                  {isConnected
+                    ? t('chat.connected')
+                    : t('chat.reconnecting')}
                 </Badge>
               </Flex>
             </Paper>
@@ -254,22 +260,22 @@ const ChatPage = ({ socket }) => {
                 </Center>
               )}
               {messagesQuery.isError && (
-                <Alert color="red" title="Ошибка загрузки">
-                  Не удалось загрузить сообщения
+                <Alert color="red" title={t('chat.loadErrorTitle')}>
+                  {t('chat.loadMessagesError')}
                   <Button
                     variant="subtle"
                     size="xs"
                     mt="xs"
                     onClick={() => messagesQuery.refetch()}
                   >
-                    Повторить
+                    {t('chat.retry')}
                   </Button>
                 </Alert>
               )}
               {!messagesQuery.isPending &&
                 !messagesQuery.isError &&
                 channelMessages.length === 0 && (
-                  <Text c="dimmed">В этом канале пока нет сообщений</Text>
+                  <Text c="dimmed">{t('chat.noMessages')}</Text>
                 )}
               <Stack gap="sm">
                 {channelMessages.map((message) => (
@@ -286,7 +292,7 @@ const ChatPage = ({ socket }) => {
                       </Text>
                       {message.optimistic && (
                         <Text size="xs" c="dimmed">
-                          Отправляется…
+                          {t('chat.sending')}
                         </Text>
                       )}
                     </Group>
@@ -308,13 +314,13 @@ const ChatPage = ({ socket }) => {
                 <Flex gap="sm" align="flex-start">
                   <Box flex={1} miw={0}>
                     <TextInput
-                      placeholder="Введите сообщение"
-                      aria-label="Введите сообщение"
+                      placeholder={t('chat.messagePlaceholder')}
+                      aria-label={t('chat.messagePlaceholder')}
                       {...messageForm.getInputProps('body')}
                     />
                   </Box>
                   <Button type="submit" loading={sendMessage.isPending}>
-                    Отправить
+                    {t('chat.send')}
                   </Button>
                 </Flex>
               </form>

@@ -1,5 +1,6 @@
 import { Alert, Button, Group, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 
 import useChannels from '../../hooks/useChannels.js'
 import { useCreateChannel } from '../../hooks/useChannelMutations.js'
@@ -9,6 +10,7 @@ import validateChannelName from '../../utils/channelName.js'
 const EMPTY_LIST = []
 
 const AddChannelModal = () => {
+  const { t } = useTranslation()
   const closeModal = useUiStore((state) => state.closeModal)
   const channels = useChannels().data ?? EMPTY_LIST
   const createChannel = useCreateChannel()
@@ -36,24 +38,24 @@ const AddChannelModal = () => {
     <Modal
       opened
       onClose={handleClose}
-      title="Создать канал"
+      title={t('modals.createTitle')}
       centered
       closeOnClickOutside={!createChannel.isPending}
       closeOnEscape={!createChannel.isPending}
     >
-      <form onSubmit={form.onSubmit(handleSubmit)}>
+      <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
         <Stack>
           <TextInput
-            label="Имя канала"
-            placeholder="Введите имя канала"
+            label={t('modals.channelNameLabel')}
+            placeholder={t('modals.channelNamePlaceholder')}
             data-autofocus
             required
             disabled={createChannel.isPending}
             {...form.getInputProps('name')}
           />
           {createChannel.isError && (
-            <Alert color="red" title="Ошибка">
-              Не удалось создать канал. Попробуйте ещё раз.
+            <Alert color="red" title={t('modals.errorTitle')}>
+              {t('modals.createError')}
             </Alert>
           )}
           <Group justify="flex-end">
@@ -62,10 +64,10 @@ const AddChannelModal = () => {
               onClick={handleClose}
               disabled={createChannel.isPending}
             >
-              Отмена
+              {t('modals.cancel')}
             </Button>
             <Button type="submit" loading={createChannel.isPending}>
-              Создать
+              {t('modals.create')}
             </Button>
           </Group>
         </Stack>

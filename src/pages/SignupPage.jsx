@@ -17,29 +17,15 @@ import {
   matchesField,
   useForm,
 } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { signup } from '../api/index.js'
 import PageLayout from '../components/PageLayout.jsx'
 import useAuthStore from '../store/auth.js'
 
-const notEmptyUsername = isNotEmpty('Введите имя пользователя')
-const usernameLength = hasLength(
-  { min: 3, max: 20 },
-  'Имя пользователя должно быть от 3 до 20 символов',
-)
-const notEmptyPassword = isNotEmpty('Введите пароль')
-const passwordLength = hasLength(
-  { min: 6 },
-  'Пароль должен быть не менее 6 символов',
-)
-const notEmptyConfirmPassword = isNotEmpty('Подтвердите пароль')
-const passwordsMustMatch = matchesField(
-  'password',
-  'Пароли должны совпадать',
-)
-
 const SignupPage = () => {
+  const { t } = useTranslation()
   const form = useForm({
     initialValues: {
       username: '',
@@ -47,10 +33,18 @@ const SignupPage = () => {
       confirmPassword: '',
     },
     validate: {
-      username: (value) => notEmptyUsername(value) ?? usernameLength(value),
-      password: (value) => notEmptyPassword(value) ?? passwordLength(value),
+      username: (value) =>
+        isNotEmpty(t('validation.usernameRequired'))(value) ??
+        hasLength({ min: 3, max: 20 }, t('validation.usernameLength'))(value),
+      password: (value) =>
+        isNotEmpty(t('validation.passwordRequired'))(value) ??
+        hasLength({ min: 6 }, t('validation.passwordLength'))(value),
       confirmPassword: (value, values) =>
-        notEmptyConfirmPassword(value) ?? passwordsMustMatch(value, values),
+        isNotEmpty(t('validation.confirmPasswordRequired'))(value) ??
+        matchesField('password', t('validation.passwordsMismatch'))(
+          value,
+          values,
+        ),
     },
   })
   const token = useAuthStore((state) => state.token)
@@ -84,45 +78,45 @@ const SignupPage = () => {
   return (
     <PageLayout>
       <Container size={420} py={40}>
-        <Title ta="center">Регистрация в Hexlet Chat</Title>
+        <Title ta="center">{t('signup.title')}</Title>
         <Paper withBorder shadow="md" p={30} mt={30} radius="md">
           <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
             <Stack>
               <TextInput
-                label="Имя пользователя"
-                placeholder="Ваше имя"
+                label={t('signup.usernameLabel')}
+                placeholder={t('signup.usernamePlaceholder')}
                 required
                 disabled={loading}
                 {...form.getInputProps('username')}
               />
               <PasswordInput
-                label="Пароль"
-                placeholder="Ваш пароль"
+                label={t('signup.passwordLabel')}
+                placeholder={t('signup.passwordPlaceholder')}
                 required
                 disabled={loading}
                 {...form.getInputProps('password')}
               />
               <PasswordInput
-                label="Подтверждение пароля"
-                placeholder="Повторите пароль"
+                label={t('signup.confirmLabel')}
+                placeholder={t('signup.confirmPlaceholder')}
                 required
                 disabled={loading}
                 {...form.getInputProps('confirmPassword')}
               />
               {error && (
-                <Alert color="red" title="Ошибка регистрации">
+                <Alert color="red" title={t('signup.errorTitle')}>
                   {error}
                 </Alert>
               )}
               <Button type="submit" loading={loading} fullWidth>
-                Зарегистрироваться
+                {t('signup.submit')}
               </Button>
             </Stack>
           </form>
           <Text ta="center" mt="md" size="sm">
-            Уже есть аккаунт?{' '}
+            {t('signup.hasAccount')}{' '}
             <Anchor component={Link} to="/login">
-              Войти
+              {t('signup.loginLink')}
             </Anchor>
           </Text>
         </Paper>

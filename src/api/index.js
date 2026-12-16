@@ -1,3 +1,5 @@
+import i18n from '../i18n.js'
+
 const REQUEST_TIMEOUT_MS = 10000
 
 const request = async (path, { token, method = 'GET', body } = {}) => {
@@ -32,9 +34,9 @@ export const login = async (credentials) => {
     return await request('/login', { method: 'POST', body: credentials })
   } catch (error) {
     if (error.status === 401) {
-      throw new Error('Неверное имя пользователя или пароль')
+      throw new Error(i18n.t('api.invalidCredentials'))
     }
-    throw new Error('Не удалось войти. Попробуйте ещё раз.')
+    throw new Error(i18n.t('api.loginFailed'))
   }
 }
 
@@ -43,13 +45,11 @@ export const signup = async (credentials) => {
     return await request('/signup', { method: 'POST', body: credentials })
   } catch (error) {
     if (error.status === 409) {
-      const conflictError = new Error(
-        'Пользователь с таким именем уже существует',
-      )
+      const conflictError = new Error(i18n.t('api.signupConflict'))
       conflictError.status = 409
       throw conflictError
     }
-    throw new Error('Не удалось зарегистрироваться. Попробуйте ещё раз.')
+    throw new Error(i18n.t('api.signupFailed'))
   }
 }
 
