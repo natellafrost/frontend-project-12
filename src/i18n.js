@@ -111,6 +111,12 @@ export const resources = {
         code: '404',
         message: 'Страница не найдена',
       },
+      errorBoundary: {
+        title: 'Что-то пошло не так',
+        message:
+          'Произошла непредвиденная ошибка. Попробуйте перезагрузить страницу.',
+        reload: 'Перезагрузить страницу',
+      },
     },
   },
   en: {
@@ -221,6 +227,11 @@ export const resources = {
       notFound: {
         code: '404',
         message: 'Page not found',
+      },
+      errorBoundary: {
+        title: 'Something went wrong',
+        message: 'An unexpected error occurred. Try reloading the page.',
+        reload: 'Reload page',
       },
     },
   },
