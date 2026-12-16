@@ -1,3 +1,5 @@
+const REQUEST_TIMEOUT_MS = 10000
+
 const request = async (path, { token, method = 'GET', body } = {}) => {
   const headers = {}
 
@@ -12,6 +14,8 @@ const request = async (path, { token, method = 'GET', body } = {}) => {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    // Запрос не должен «висеть» вечно, если сеть пропала
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   })
 
   if (!response.ok) {
@@ -37,3 +41,6 @@ export const login = async (credentials) => {
 export const getChannels = (token) => request('/channels', { token })
 
 export const getMessages = (token) => request('/messages', { token })
+
+export const createMessage = (token, message) =>
+  request('/messages', { token, method: 'POST', body: message })

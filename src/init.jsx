@@ -10,7 +10,7 @@ const init = async (socket) => {
   socket.on('connect', () => logSocket('connected: %s', socket.id))
   socket.on('connect_error', (error) => logSocket('connection error: %o', error))
 
-  return <App />
+  return <App socket={socket} />
 }
 
 export default init

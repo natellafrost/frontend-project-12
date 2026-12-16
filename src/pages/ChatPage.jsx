@@ -1,11 +1,13 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import {
   Alert,
   AppShell,
+  Badge,
   Box,
   Button,
   Center,
   Flex,
+  Group,
   Loader,
   NavLink,
   Paper,
@@ -15,21 +17,57 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
+import { useForm } from '@mantine/form'
 
 import useChannels from '../hooks/useChannels.js'
+import useChatSocket from '../hooks/useChatSocket.js'
 import useMessages from '../hooks/useMessages.js'
+import useSendMessage from '../hooks/useSendMessage.js'
+import useAuthStore from '../store/auth.js'
 import useUiStore from '../store/ui.js'
 
 const EMPTY_LIST = []
 
-const ChatPage = () => {
+const ChatPage = ({ socket }) => {
   const channelsQuery = useChannels()
   const messagesQuery = useMessages()
   const channels = channelsQuery.data ?? EMPTY_LIST
   const messages = messagesQuery.data ?? EMPTY_LIST
 
+  const username = useAuthStore((state) => state.username)
   const currentChannelId = useUiStore((state) => state.currentChannelId)
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId)
+
+  const sendMessage = useSendMessage()
+  useChatSocket(socket)
+
+  const messageForm = useForm({
+    initialValues: { body: '' },
+    validate: {
+      body: (value) =>
+        value.trim().length > 0 ? null : 'Введите сообщение',
+    },
+  })
+
+  const viewportRef = useRef(null)
+
+  const subscribeToConnection = useCallback(
+    (callback) => {
+      if (!socket) {
+        return () => {}
+      }
+      socket.on('connect', callback)
+      socket.on('disconnect', callback)
+      return () => {
+        socket.off('connect', callback)
+        socket.off('disconnect', callback)
+      }
+    },
+    [socket],
+  )
+  const isConnected = useSyncExternalStore(subscribeToConnection, () =>
+    Boolean(socket?.connected),
+  )
 
   // Если текущий канал не выбран или исчез, открываем первый доступный
   useEffect(() => {
@@ -47,6 +85,32 @@ const ChatPage = () => {
   const channelMessages = messages.filter(
     (message) => message.channelId === currentChannelId,
   )
+  const messageCount = channelMessages.length
+
+  // Прокручиваем ленту вниз при новых сообщениях и смене канала
+  useEffect(() => {
+    const viewport = viewportRef.current
+    if (viewport) {
+      viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' })
+    }
+  }, [messageCount, currentChannelId])
+
+  const handleSubmit = ({ body }) => {
+    const trimmedBody = body.trim()
+    if (!trimmedBody || !currentChannelId) {
+      return
+    }
+
+    messageForm.reset()
+    sendMessage.mutate(
+      { body: trimmedBody, channelId: currentChannelId, username },
+      {
+        onError: () => {
+          messageForm.setFieldValue('body', trimmedBody)
+        },
+      },
+    )
+  }
 
   return (
     <AppShell navbar={{ width: 280, breakpoint: 'xs' }} padding={0}>
@@ -92,12 +156,17 @@ const ChatPage = () => {
       <AppShell.Main>
         <Flex direction="column" h="100vh">
           <Paper withBorder p="md" radius={0}>
-            <Title order={5}>
-              {currentChannel ? `# ${currentChannel.name}` : 'Чат'}
-            </Title>
+            <Flex justify="space-between" align="center" gap="sm">
+              <Title order={5}>
+                {currentChannel ? `# ${currentChannel.name}` : 'Чат'}
+              </Title>
+              <Badge color={isConnected ? 'green' : 'yellow'} variant="light">
+                {isConnected ? 'На связи' : 'Переподключение…'}
+              </Badge>
+            </Flex>
           </Paper>
 
-          <ScrollArea flex={1} p="md">
+          <ScrollArea flex={1} p="md" viewportRef={viewportRef}>
             {messagesQuery.isPending && (
               <Center py="xl">
                 <Loader />
@@ -123,10 +192,23 @@ const ChatPage = () => {
               )}
             <Stack gap="sm">
               {channelMessages.map((message) => (
-                <Paper key={message.id} withBorder p="sm" radius="md">
-                  <Text fw={600} size="sm">
-                    {message.username}
-                  </Text>
+                <Paper
+                  key={message.id}
+                  withBorder
+                  p="sm"
+                  radius="md"
+                  opacity={message.optimistic ? 0.6 : 1}
+                >
+                  <Group justify="space-between" gap="xs" mb={4}>
+                    <Text fw={600} size="sm">
+                      {message.username}
+                    </Text>
+                    {message.optimistic && (
+                      <Text size="xs" c="dimmed">
+                        Отправляется…
+                      </Text>
+                    )}
+                  </Group>
                   <Text>{message.body}</Text>
                 </Paper>
               ))}
@@ -134,15 +216,18 @@ const ChatPage = () => {
           </ScrollArea>
 
           <Paper withBorder p="md" radius={0}>
-            <form onSubmit={(event) => event.preventDefault()}>
-              <Flex gap="sm">
+            <form onSubmit={messageForm.onSubmit(handleSubmit)}>
+              <Flex gap="sm" align="flex-start">
                 <Box flex={1}>
                   <TextInput
                     placeholder="Введите сообщение"
                     aria-label="Введите сообщение"
+                    {...messageForm.getInputProps('body')}
                   />
                 </Box>
-                <Button type="submit">Отправить</Button>
+                <Button type="submit" loading={sendMessage.isPending}>
+                  Отправить
+                </Button>
               </Flex>
             </form>
           </Paper>
