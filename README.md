@@ -23,6 +23,8 @@ cd frontend-project-12
 
 ## Использование
 
+Приложение задеплоено на Render: https://frontend-project-12-bynf.onrender.com/
+
 <!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
 
 ---
